@@ -1,33 +1,54 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from src.api.schemas.user import UserCreate, UserResponse, UserUpdate
-from src.services.user_service import UserService
+from fastapi import APIRouter, HTTPException
 
-router = APIRouter(prefix="/users", tags=["users"])
-
-
-@router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_user(user: UserCreate, service: UserService = Depends()):
-    return await service.create_user(user)
-
-
-@router.get("/{account_no}", response_model=UserResponse)
-async def get_user(account_no: str, service: UserService = Depends()):
-    user = await service.get_user(account_no)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return user
+from src.model.user_model import User
+from src.services.user_services import (
+    close_account,
+    open_account,
+    view_account,
+    view_account_by_username,
+)
+from src.utils._id_generator import generate_account_number
 
 
-@router.patch("/{account_no}", response_model=UserResponse)
-async def update_user(account_no: str, user_update: UserUpdate, service: UserService = Depends()):
-    user = await service.update_user(account_no, user_update)
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return user
+router = APIRouter(prefix="/accounts", tags=["accounts"])
 
 
-@router.delete("/{account_no}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(account_no: str, service: UserService = Depends()):
-    deleted = await service.delete_user(account_no)
-    if not deleted:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+@router.post("")
+def create_account(name: str, email: str, username: str, phone: str):
+    user = User(
+        account_no=generate_account_number(),
+        name=name,
+        email=email,
+        username=username,
+        phone=phone,
+    )
+    try:
+        open_account(user)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"account_no": user.account_no}
+
+
+@router.get("/by-username/{username}")
+def get_account_by_username(username: str):
+    try:
+        return {"detail": str(view_account_by_username(username=username))}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.get("/{account_no}")
+def get_account(account_no: str):
+    try:
+        return {"detail": str(view_account(account=account_no))}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.delete("/{account_no}")
+def delete_account(account_no: str):
+    try:
+        close_account(account_no=account_no)
+        return {"message": "Account successfully closed."}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))

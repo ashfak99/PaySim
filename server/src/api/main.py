@@ -1,3 +1,7 @@
-from src.main import app
+from fastapi import APIRouter
 
-__all__ = ["app"]
+from src.api.routes import funds, users
+
+api_router = APIRouter()
+api_router.include_router(users.router)
+api_router.include_router(funds.router)

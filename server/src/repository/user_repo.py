@@ -43,7 +43,7 @@ def close_user_account(account_no):
         if not user:
             raise ValueError("User not found")
 
-        cursor.execute("DELETE FROM users WHERE account_id=%s",(account_no))
+        cursor.execute("DELETE FROM users WHERE account_id=%s",(account_no,))
         conn.commit()
 
         return "Account successfully closed."
@@ -75,6 +75,31 @@ def display_account(account_no):
         )
     except Exception as e:
         print(f"Error while fetching acccount : {e}")
+        raise e
+    finally:
+        cursor.close()
+        conn.close()
+
+def get_user_by_username(username:str):
+    conn = get_db_connection()
+    cursor=conn.cursor()
+
+    try:
+        cursor.execute("SELECT account_id, name, username, email, phone FROM users WHERE username=%s",(username,))
+        row=cursor.fetchone()
+
+        if not row:
+            raise ValueError("User not found")
+
+        return User(
+            account_no=row['account_id'],
+            name=row['name'],
+            email=row['email'],
+            username=row['username'],
+            phone=row['phone']
+        )
+    except Exception as e:
+        print(f"Error while fetching account details by username: {e}")
         raise e
     finally:
         cursor.close()

@@ -7,14 +7,19 @@ class Fund:
         return (f"Balance Details:\n"
                 f"Account No : {self.account_no}\n"
                 f"Balance      : {self.balance}")
+    
+class TransferRequest:
+    def __init__(self, sender_account, receiver_account, amount):
+            self.sender = sender_account
+            self.receiver = receiver_account
+            self.amount = amount
 
 class Transfer:
-    def __init__(self, transfer_id, sender_account, receiver_account, amount, date):
+    def __init__(self, transfer_id, sender_account, receiver_account, amount):
         self.transfer_id = transfer_id
         self.sender = sender_account
         self.receiver = receiver_account
         self.amount = amount
-        self.date = date
 
     def __str__(self):
         return (f"Transfer Details :\n"

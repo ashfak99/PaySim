@@ -1,36 +1,81 @@
+from src.database.database import get_db_connection
 from src.model.user_model import User
-from src.repository.fund_repo import Funds
-from src.model.fund_model import Fund
 
-users : list[User] = []
+def open_user_account(user: User):
+    conn = get_db_connection()
+    cursor = conn.cursor()
 
+    try :
+        cursor.execute("""
+            INSERT INTO users (account_id, name, username, email, phone)
+            VALUES (%s,%s,%s,%s,%s)
+            """,
+            (user.account_no,user.name,user.username,user.email,user.phone)
+        )
 
-def open_user_account(user : User):
-    users.append(user)
-    new_fund = Fund(user.account_no,1000)
-    Funds.append(new_fund)
-    return user.account_no
+        cursor.execute("""
+            INSERT INTO funds (account_id, balance)
+            VALUES (%s, %s)
+            """,
+            (user.account_no,1000.00)
+        )
 
-
-def find_user_index(account_no):
-    for i in range(len(users)):
-        if users[i].account_no==account_no:
-            return i
-    return None
+        conn.commit()
+        return user.account_no
+    
+    except Exception as e:
+        conn.rollback()
+        print(f"eRROR opening account : {e}")
+        raise e
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def close_user_account(account_no):
-    index = find_user_index(account_no=account_no)
+    conn = get_db_connection()
+    cursor = conn.cursor()
 
-    if(index==None):
-        raise ValueError("User Not Found")
-    
-    users.pop(index)
-    return "Account successfully closed."
+    try:
+        cursor.execute("SELECT account_id FROM users WHERE account_id=%s",(account_no,))
+        user=cursor.fetchone()
+
+        if not user:
+            raise ValueError("User not found")
+
+        cursor.execute("DELETE FROM users WHERE account_id=%s",(account_no))
+        conn.commit()
+
+        return "Account successfully closed."
+    except Exception as e:
+        conn.rollback()
+        raise e
+    finally:
+        cursor.close()
+        conn.close()
 
 
 def display_account(account_no):
-    for i in range(len(users)):
-        if users[i].account_no==account_no:
-            return users[i]
-    print("User not found")
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("SELECT account_id, name, username, email, phone FROM users WHERE account_id=%s",(account_no,))
+        row = cursor.fetchone()
+
+        if not row:
+            raise ValueError("User not found")
+
+        return User(
+            account_no=row['account_id'],
+            name = row['name'],
+            username=row['username'],
+            email=row['email'],
+            phone=row['phone']
+        )
+    except Exception as e:
+        print(f"Error while fetching acccount : {e}")
+        raise e
+    finally:
+        cursor.close()
+        conn.close()

@@ -1,11 +1,10 @@
 class User:
-    def __init__(self, account_no,name, email, username, phone, password):
+    def __init__(self, account_no,name, email, username, phone):
         self.account_no = account_no
         self.name = name
         self.email = email
         self.username = username
         self.phone = phone
-        self.password = password
         
     def __str__(self):
         return (f"User Details:\n"

@@ -1,7 +1,7 @@
 from decimal import Decimal, InvalidOperation
 
 from src.repository.fund_repo import check_account_balance
-from src.repository.fund_repo import transfer_funds
+from src.repository.fund_repo import transfer_funds, transfer_fund_through_username
 from src.model.fund_model import TransferRequest
 
 
@@ -41,4 +41,18 @@ def transfer_fund(transfer_details: TransferRequest):
         sender_account=transfer_details.sender,
         receiver_account=transfer_details.receiver,
         amount=normalized_amount,
+    )
+
+def transfer_fund_through_username_service(transfer_details: TransferRequest):
+
+    if not transfer_details.sender or not transfer_details.receiver:
+        raise ValueError("Please enter the valid details.")
+
+    if transfer_details.sender == transfer_details.receiver:
+        raise ValueError("Sender or receiver account not be same.")
+
+    return transfer_fund_through_username(
+        sender_username=transfer_details.sender,
+        receiver_username=transfer_details.receiver,
+        amount=transfer_details.amount
     )

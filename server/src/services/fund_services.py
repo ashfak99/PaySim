@@ -1,6 +1,6 @@
 from decimal import Decimal, InvalidOperation
 
-from src.repository.fund_repo import check_account_balance
+from src.repository.fund_repo import check_account_balance, check_account_balance_through_username
 from src.repository.fund_repo import transfer_funds, transfer_fund_through_username
 from src.model.fund_model import TransferRequest
 
@@ -56,3 +56,7 @@ def transfer_fund_through_username_service(transfer_details: TransferRequest):
         receiver_username=transfer_details.receiver,
         amount=transfer_details.amount
     )
+
+def check_balance_by_username_service(username: str):
+    user_balance = check_account_balance_through_username(username=username)
+    return user_balance

@@ -196,3 +196,35 @@ def transfer_fund_through_username(
     finally:
         cursor.close()
         conn.close()
+
+def check_account_balance_through_username(username:str):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("SELECT account_id FROM users WHERE username=%s",(username,))
+
+        row=cursor.fetchone()
+        
+        if not row:
+            raise ValueError("User not found")
+
+        account_id=row['account_id']
+        
+        cursor.execute("SELECT balance FROM funds WHERE account_id=%s",(account_id,))
+
+        bal = cursor.fetchone()
+        
+        if not bal:
+            raise ValueError("Funds not found")
+
+        return Fund(
+            account_no=account_id,
+            balance=bal['balance']
+        )
+    except Exception as e:
+        print(f"Error While Balance checking through username : {e}")
+        raise e
+    finally:
+        cursor.close()
+        conn.close()

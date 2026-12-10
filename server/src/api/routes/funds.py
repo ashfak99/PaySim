@@ -3,7 +3,7 @@ from decimal import Decimal
 from fastapi import APIRouter, HTTPException
 
 from src.model.fund_model import TransferRequest
-from src.services.fund_services import check_balance, transfer_fund, transfer_fund_through_username_service
+from src.services.fund_services import check_balance, transfer_fund, transfer_fund_through_username_service, check_balance_by_username_service
 
 
 router = APIRouter(tags=["funds"])
@@ -15,6 +15,13 @@ def get_balance(account_no: str):
         return {"detail": str(check_balance(account_no))}
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+@router.get("/users/{username}/balance")
+def get_balance_by_username(username: str):
+    try:
+        return {"detail" : str(check_balance_by_username_service(username))}
+    except ValueError as e:
+        raise HTTPException(status_code=404,detail=str(e))
 
 
 @router.post("/transfers")
